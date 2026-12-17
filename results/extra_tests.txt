@@ -1,0 +1,14 @@
+(a) Block dimensions, closed form vs exact-density MC (k=1.5, nu=3)
+   dims (mu,b,eta)=(1,1,1): closed 0.02564  MC 0.02606   asymptotic dm*de/(2nu^2) = 0.05556
+   dims (mu,b,eta)=(2,1,2): closed 0.07213  MC 0.07236   asymptotic dm*de/(2nu^2) = 0.22222
+   dims (mu,b,eta)=(1,2,1): closed 0.01713  MC 0.01753   asymptotic dm*de/(2nu^2) = 0.05556
+   dims (mu,b,eta)=(2,2,1): closed 0.02936  MC 0.03061   asymptotic dm*de/(2nu^2) = 0.11111
+   dims (mu,b,eta)=(3,1,1): closed 0.05500  MC 0.05523   asymptotic dm*de/(2nu^2) = 0.16667
+
+(b) Shared precision: Gamma(k=4) vs log-normal with the same marginal excess kurtosis (=1.5)
+   Gamma k=4: marginal excess kurtosis (sample) 1.58; CMI closed 0.00569, MC 0.00592
+   log-normal : marginal excess kurtosis (sample) 1.50; CMI MC 0.00792
+
+(c) Independent precision per node (adiabatic), temp model: blanket given ALL betas?
+   k=1.5: CMI(mu;eta|b) kNN 0.0582   exact CMI(mu;eta|b, all betas) 0.0960   (shared-precision value C_nu 0.0256)
+   k=3.0: CMI(mu;eta|b) kNN 0.0148   exact CMI(mu;eta|b, all betas) 0.0454   (shared-precision value C_nu 0.0092)

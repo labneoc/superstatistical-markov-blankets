@@ -1,0 +1,6 @@
+k=1.5: predicted universal excess  MI 0.0424   CMI 0.0256  nats
+no sensor noise, exact density: MI excess 0.0426   CMI excess 0.0257   (Gaussian parts: MI 0.098, CMI 0.100)
+kNN, SNR=None: CMI excess 0.0174 ± 0.0045
+kNN, SNR=10: CMI excess 0.0113 ± 0.0072
+kNN, SNR=3: CMI excess -0.0007 ± 0.0021
+kNN, SNR=1: CMI excess 0.0014 ± 0.0024

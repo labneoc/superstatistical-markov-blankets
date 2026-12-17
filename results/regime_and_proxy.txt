@@ -1,0 +1,10 @@
+(d) Heavy regime k<=1 (E[1/beta] infinite): scaling of path-conditional leak with eps, A1
+   k=0.75: cpath=[0.00495 0.01002 0.02306 0.05253]  log-log slope=0.69  (theory: E[1/beta]=inf, linear law not valid)
+   k=1.0: cpath=[0.00076 0.00198 0.00621 0.01564]  log-log slope=0.90  (theory: E[1/beta]=inf, linear law not valid)
+   k=1.5: cpath=[0.00011 0.00035 0.00133 0.00364]  log-log slope=1.03  (theory slope 1, coef 0.0112)
+
+(e) Which precision proxy restores the blanket at finite eps? (temp model, k=1.5)
+   A1 eps=0.3: |b 0.0188  |b,beta_t -0.0050  |b,filtered Wbar 0.0041  exact |b,path 0.0039
+   A1 eps=1.0: |b 0.0278  |b,beta_t 0.0036  |b,filtered Wbar 0.0040  exact |b,path 0.0108
+   A2 eps=0.3: |b 0.0285  |b,beta_t 0.0022  |b,filtered Wbar 0.0049  exact |b,path 0.0004
+   A2 eps=1.0: |b 0.0190  |b,beta_t 0.0121  |b,filtered Wbar 0.0051  exact |b,path 0.0007

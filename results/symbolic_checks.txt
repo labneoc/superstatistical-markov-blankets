@@ -1,0 +1,8 @@
+h_nu(n) ~ epsilon**2*(-n**2/4 + n/2) + epsilon*n + n*log(2)/2 + n/2 + n*log(pi)/2
+CMI ~ d_eta*d_mu*epsilon**2/2
+Theorem 4, zero flux: [0, 0]
+Theorem 4, f = -Gamma grad(-ln p) + div Gamma : [0, 0]
+Theorem 4, d(-ln_q p)/dV = 5/(2*C**(2/5))  (constant => -ln_q p affine in V)
+   rho^(1-q)/(k+V) = 1
+Proposition 1, Shannon gain w(eps)=grad/(Pi*eps): 4/(Pi*varepsilon**2 + 3)
+Proposition 1, q-surprisal of t-likelihood: -2 + 2*Pi*varepsilon**2/(3*sqrt(C)) + 2/sqrt(C)  -> gain: 4/(3*sqrt(C))

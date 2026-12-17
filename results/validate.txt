@@ -1,0 +1,11 @@
+VALIDATION A: estimator bias at eps=0 (closed form known)
+  k=1.0: closed 0.0424  kNN 0.0410 ± 0.0010
+  k=1.5: closed 0.0256  kNN 0.0243 ± 0.0047
+  k=3.0: closed 0.0092  kNN 0.0069 ± 0.0015
+  k=6.0: closed 0.0028  kNN 0.0024 ± 0.0007
+VALIDATION B: direct SDE marginal vs W-representation (temp model, Q=0)
+  eps=0.1: var direct [6.048 3.012 6.053] rep [5.923 2.956 5.817] | |x0| quantiles direct [1.124 3.465 8.886] rep [1.101 3.458 8.559]  (2s)
+  eps=1.0: var direct [6.234 3.068 6.009] rep [5.928 2.941 5.935] | |x0| quantiles direct [1.304 3.805 7.997] rep [1.273 3.751 8.012]  (2s)
+  eps=10.0: var direct [5.937 3.029 6.034] rep [5.928 2.997 6.   ] | |x0| quantiles direct [1.533 3.939 6.698] rep [1.519 3.921 6.85 ]  (14s)
+VALIDATION C: beta stationary under exact CIR (eps=1, k=1.5): mean, var, expected 1, 1/k
+   1.0084 0.6758 0.6667

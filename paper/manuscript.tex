@@ -1,0 +1,353 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[switch]{lineno}
+\renewcommand\linenumberfont{\normalfont\scriptsize\color{gray}}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\usepackage{booktabs}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\bibnumfmt}[1]{#1.}
+\newcommand{\CMI}{\mathrm{CMI}}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{Shared precision fluctuations break Markov blankets: superstatistics links nonadditive entropy to the free energy principle}
+\author{Bruno Duarte Gomes}
+\date{}
+
+\begin{document}
+\begin{titlepage}
+\begin{center}
+{\Large\bfseries Shared precision fluctuations break Markov blankets: superstatistics links nonadditive entropy to the free energy principle\par}
+\vspace{1.2em}
+{\large Bruno Duarte Gomes$^{1,2,3}$\par}
+\end{center}
+\vspace{1em}
+\noindent\small
+$^{1}$Laborat\'orio de Neurofisiologia Eduardo Oswaldo Cruz, Programa de P\'os-Gradua\c{c}\~ao em Neuroci\^encia e Biologia Celular, Instituto de Ci\^encias Biol\'ogicas, Universidade Federal do Par\'a, Bel\'em, PA, Brazil\\
+$^{2}$Laborat\'orio de Simula\c{c}\~ao e Biologia Computacional, Centro de Computa\c{c}\~ao de Alto Desempenho e Intelig\^encia Artificial, Universidade Federal do Par\'a, Bel\'em, PA, Brazil\\
+$^{3}$Grupo Parkinson de Pesquisa e Extens\~ao, Instituto Viva -- Valoriza\c{c}\~ao e Inclus\~ao pela Vida e Assist\^encia, Bel\'em, PA, Brazil
+
+\medskip
+\noindent Author for correspondence: Bruno Duarte Gomes, Laborat\'orio de Neurofisiologia Eduardo Oswaldo Cruz, Instituto de Ci\^encias Biol\'ogicas, Universidade Federal do Par\'a, Rua Augusto Corr\^ea, n\textsuperscript{o} 1, Guam\'a, Bel\'em, PA, 66075-110, Brazil. E-mail: brunodgomes@ufpa.br
+
+\medskip
+\noindent Article type: Research article. Subject areas: biophysics, computational biology, mathematical physics.
+
+\noindent\textbf{Keywords:} free energy principle; Markov blanket; superstatistics; Tsallis entropy; neural precision; conditional mutual information; nonlinear Fokker--Planck equation
+\normalsize
+
+\vspace{1.5em}
+\noindent\textbf{Abstract}
+
+\noindent The free energy principle describes living systems as having Markov blankets: internal and external states that are conditionally independent given the states between them. Neural signals, however, are heavy-tailed, and Tsallis nonadditive statistics describes their distributions well. I show that one physical ingredient connects the two. In a linear stochastic system whose precision fluctuates slowly, is shared by all states and follows a Gamma law of shape $k$, the stationary density is exactly a $q$-Gaussian, with $q = 1 + 2/(2k+n)$ for an $n$-dimensional marginal. The same fluctuation breaks the blanket. In the adiabatic limit the leaked conditional mutual information has a closed form that depends on $k$ and the block dimensions but not on the couplings; for one-dimensional blocks it is 0.026 nats at $k = 1.5$ and decays as $1/(8k^2)$. Adding the precision to the blanket removes the leak only when precision is infinitely slow. At finite timescale separation no conditioning on the precision history restores independence, and the residual leak grows linearly with the timescale ratio when that ratio is small. The nonlinear Fokker--Planck equation of nonextensive statistics appears as a mean-field closure of these dynamics, and every result reduces to the Gaussian theory as $k\to\infty$.
+\end{titlepage}
+
+\linenumbers
+\onehalfspacing
+
+\section{Introduction}
+
+The free energy principle (FEP) starts from a statistical claim about what it means to be a thing. A system that persists is separated from its environment by a Markov blanket: a set of sensory and active states $b$ such that internal states $\mu$ and external states $\eta$ are conditionally independent, $p(\mu,\eta\mid b)=p(\mu\mid b)\,p(\eta\mid b)$ \cite{Friston2010,Friston2019,Kirchhoff2018,Parr2020}. Given a blanket, internal states can be read as encoding beliefs about external states, and their dynamics as a gradient flow on variational free energy \cite{Friston2010,DaCosta2021}. In the formal treatments the blanket is a property of the steady-state density, and it is usually obtained from sparse coupling in a Gaussian or Laplace-approximated model: if the Hessian of the surprisal has no internal--external block, the states are conditionally independent \cite{Friston2021obs,Parr2020}. Whether sparse coupling in the dynamics implies a blanket in the density has been contested \cite{Biehl2021,Aguilera2022,Heins2022}, and whether blankets are a modelling convenience or a property of real systems is still argued \cite{Bruineberg2022}.
+
+A second literature looks at the same signals with a different statistical mechanics. Amplitudes, inter-event intervals and fluctuations recorded from the brain are often heavy-tailed, and $q$-Gaussians and $q$-exponentials, the maximisers of Tsallis's nonadditive entropy \cite{Tsallis1988,Tsallis2009}, fit them well. Two recent examples are human electroencephalograms \cite{Abramov2023} and microelectrode recordings from the subthalamic nucleus during deep brain stimulation surgery \cite{Tavares2026}. A $q$-statistical fit alone does not say why the tails are heavy. Superstatistics gives one answer: a Gaussian system whose inverse temperature fluctuates slowly according to a Gamma law has a $q$-Gaussian marginal \cite{Beck2001,Wilk2000,BeckCohen2003}. In the language of predictive coding the inverse temperature is a precision, and precision is the quantity that neuromodulation, attention and hierarchical inference are thought to set and update \cite{Feldman2010,Mathys2011,Kanai2015,YuDayan2005,Parr2017}.
+
+Attempts to join the FEP to generalised entropies have so far worked mostly at the level of the objective function. Sajid and colleagues replaced the Kullback--Leibler divergence in the variational bound by a R\'enyi divergence and studied how its order shapes inference \cite{Sajid2022}; similar bounds are standard in machine learning \cite{LiTurner2016}. Because Tsallis and R\'enyi divergences of the same order are monotone functions of each other, swapping one for the other in the bound does not by itself produce a new theory. Coupled-exponential variational inference \cite{Nelson2025} and a deformed-statistics free energy for source separation \cite{Venkatesan2011} are further examples at the same level. On the dynamical side, Plastino and Plastino \cite{Plastino1995} and Borland \cite{Borland1998} showed that $q$-exponential stationary states arise from nonlinear Fokker--Planck equations, and Wedemann, Plastino and Tsallis extended this to flows with a solenoidal (curl) part \cite{Wedemann2016} and to neural network landscapes \cite{Wedemann2019,Wedemann2020}. What none of these works addresses is the question the FEP rests on: does a system with $q$-statistics have a Markov blanket?
+
+Here I answer that question for the simplest model in which the answer can be computed exactly, and the answer is no. I take the linear diffusion used throughout the FEP literature, in which the Gaussian blanket holds by construction, and let one quantity fluctuate: a precision shared by all states, with everything else unchanged. Four results follow, each derived and checked numerically. First, the stationary density is a multivariate Student-$t$, a $q$-Gaussian in Tsallis's terms, whose index is fixed by the shape $k$ of the precision law and by the dimension of the marginal. Second, internal and external states are no longer conditionally independent given the blanket, and in the adiabatic limit the leaked information has a universal closed form that does not depend on any coupling. Third, putting the precision into the blanket closes the leak only if precision is infinitely slow; for any finite timescale separation no conditioning on precision, including its whole history, restores a blanket. Fourth, the nonlinear Fokker--Planck equation of nonextensive statistics appears as a mean-field closure of the projected dynamics, which explains where that equation comes from in this setting. An observer that infers states under the same model inherits the Student-$t$ robust gain, set by the same $k$. As $k\to\infty$ every result returns to the Gaussian FEP.
+
+\section{Model}
+
+Let $x=(\mu,b,\eta)\in\mathbb{R}^d$ collect internal, blanket and external states with block dimensions $d_\mu,d_b,d_\eta$. Let $A$ be a symmetric positive-definite matrix with $A_{\mu\eta}=0$ (sparse coupling), $\gamma>0$ a mobility and $Q=-Q^\top$ a solenoidal matrix. The precision $\beta_t>0$ is a scalar shared by all states. I consider
+\begin{equation}
+\dd x = -(\gamma I - Q)A\,x\,\dd t + \sqrt{2\gamma/\beta_t}\,\dd W_t, \qquad
+\dd\beta = \frac{1-\beta}{\tau}\,\dd t + \sqrt{\frac{2\beta}{k\tau}}\,\dd B_t ,
+\label{eq:model}
+\end{equation}
+with independent Wiener processes $W$ and $B$ (figure~\ref{fig:model}a). The precision is a Cox--Ingersoll--Ross process \cite{CIR1985} with stationary law $\mathrm{Gamma}(k,\text{rate }k)$, mean 1, relative variance $1/k$ and correlation time $\tau$. It stays positive when $k\geq1$; for $k<1$ it can touch zero, and its stationary law is still Gamma. For fixed $\beta$ the stationary density of $x$ is $\mathcal{N}(0,(\beta A)^{-1})$ for every antisymmetric $Q$, because the $Q$ terms cancel in the Lyapunov equation. With $\beta\equiv1$ equation~(\ref{eq:model}) is the standard linear system of the FEP, with flow $f=(Q-\gamma I)\nabla\mathfrak{I}$ and surprisal $\mathfrak{I}=\tfrac12x^\top Ax$ \cite{Friston2019,DaCosta2021}, and $A_{\mu\eta}=0$ gives an exact blanket. Any loss of conditional independence below therefore comes from the precision and from nothing else.
+
+Precision here acts as an inverse temperature: it scales the noise. I also simulated a stiffness version, $\dd x=-\beta_t\gamma Ax\,\dd t+\sqrt{2\gamma}\,\dd W_t$, which has the same fixed-$\beta$ steady state and different transients. The relaxation time of the slowest mode is $\tau_x=1/(2\gamma\lambda_{\min})$, where $\lambda_{\min}$ is the smallest eigenvalue of $A$, and the timescale ratio is $\varepsilon=\tau_x/\tau$. The adiabatic limit is $\varepsilon\to0$.
+
+Two conventions matter for what follows. The invariant parameter is $k$ (equivalently $\nu=2k$), not $q$: the Tsallis index of an $n$-dimensional marginal is $q_n=1+2/(2k+n)$, so it changes with $n$, and I always report it with its $n$. And the $q$-exponential form here comes from mixing over $\beta$, not from maximising an entropy. The same density maximises $S_{2-q}$ under a linear constraint or $S_q$ under an escort constraint \cite{Tsallis1998}, but that equivalence is formal and plays no role in the derivations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1.png}
+\caption{Model and stationary marginal. (\textit{a}) Three blocks with sparse coupling, $A_{\mu\eta}=0$, driven by one precision $\beta_t$ shared by all states. (\textit{b}) Stationary density of the internal state (log scale) from direct simulation of equation~(\ref{eq:model}) with $k=1.5$, $\varepsilon=0.03$, $Q=0$ and the strongly coupled matrix $A_1$ (Methods), $n=60\,000$ independent replicas, seed 20261216 (circles). Blue: Student-$t$ with $\nu=2k=3$, the $q$-Gaussian with $q_1=1.5$ predicted by corollary~1. Orange, dashed: the Gaussian obtained as $k\to\infty$.}
+\label{fig:model}
+\end{figure}
+
+\section{Results}
+
+\subsection{An exact representation and the $q$-Gaussian steady state}
+
+\textbf{Theorem 1.} For $Q=0$, conditional on the precision path $\{\beta_s\}_{s\le t}$, $x_t$ is Gaussian with covariance
+\begin{equation}
+\Sigma_t=\sum_i \frac{W_i(t)}{\lambda_i}\,v_iv_i^\top, \qquad W_i(t)=\int_0^\infty r_i\,e^{-r_iu}\,\beta_{t-u}^{-1}\,\dd u,\qquad r_i=2\gamma\lambda_i,
+\label{eq:repr}
+\end{equation}
+where $A=\sum_i\lambda_iv_iv_i^\top$. Given the path, equation~(\ref{eq:model}) is linear with a deterministic, time-varying noise intensity, and variation of constants gives (\ref{eq:repr}) (electronic supplementary material, ESM~\S1). Each mode sees its own low-pass-filtered copy of $1/\beta$, with a cut-off set by its own relaxation rate. The stationary law of $x$ is a Gaussian scale-matrix mixture. In simulations, direct integration of the SDE and sampling from (\ref{eq:repr}) give variances and quantiles that agree within 5\% at $\varepsilon=0.1$, 1 and 10 (ESM, table~S1).
+
+\textbf{Corollary 1 (adiabatic limit).} As $\varepsilon\to0$, $W_i\to1/\beta_t$ for every mode, so $\Sigma_t\to(\beta_tA)^{-1}$, and integrating over $\beta\sim\mathrm{Gamma}(k,k)$ \cite{AndrewsMallows1974,KotzNadarajah2004} gives
+\begin{equation}
+p(x)\propto\Big[1+\frac{V(x)}{k}\Big]^{-(2k+d)/2}=e_{q_d}^{-\beta^\ast V(x)},\qquad V=\tfrac12x^\top Ax,\qquad q_d=1+\frac{2}{2k+d},
+\label{eq:t}
+\end{equation}
+a multivariate Student-$t$ with $\nu=2k$ degrees of freedom, with $e_q^{y}=[1+(1-q)y]_+^{1/(1-q)}$ and $\beta^\ast=(2k+d)/(2k)$. The result holds for every antisymmetric $Q$ and for the stiffness model, since both share the fixed-$\beta$ steady state. Figure~\ref{fig:model}b shows the agreement at $\varepsilon=0.03$. Every $n$-dimensional marginal is Student-$t$ with the same $\nu$, which is why $q_n$ depends on $n$ while $k$ does not.
+
+The extended system $(x,\beta)$ is an ordinary diffusion with Gaussian conditionals, and nothing in its construction is nonextensive. The Tsallis form describes the marginal exactly, but it is the coarse-grained trace of a hidden, slow variable. This is the superstatistical reading of $q$ \cite{BeckCohen2003}, and it is what makes $k$ measurable: it is the inverse relative variance of the precision, $k=\langle\beta\rangle^2/\mathrm{Var}(\beta)$.
+
+\subsection{A universal blanket leak}
+
+Under sparse coupling the Gaussian conditional mutual information (CMI) between $\mu$ and $\eta$ given $b$ is zero. The Student-$t$ is not Gaussian, and its CMI is not zero.
+
+\textbf{Theorem 2.} In the adiabatic limit,
+\begin{equation}
+\CMI(\mu;\eta\mid b)=h_\nu(d_\mu+d_b)+h_\nu(d_\eta+d_b)-h_\nu(d_b)-h_\nu(d),
+\label{eq:leak}
+\end{equation}
+\begin{equation}
+h_\nu(n)=\ln\Gamma\!\left(\tfrac{\nu}{2}\right)+\tfrac{n}{2}\ln(\nu\pi)-\ln\Gamma\!\left(\tfrac{\nu+n}{2}\right)+\tfrac{\nu+n}{2}\left[\psi\!\left(\tfrac{\nu+n}{2}\right)-\psi\!\left(\tfrac{\nu}{2}\right)\right],
+\end{equation}
+with $\psi$ the digamma function. The proof is short. The differential entropy of an $n$-dimensional Student-$t$ with scale matrix $S$ is $\tfrac12\ln|S|+h_\nu(n)$. In the CMI the $\ln|S|$ terms combine into the Gaussian CMI computed from the same scale matrix, which is zero when $A_{\mu\eta}=0$. What remains is (\ref{eq:leak}).
+
+Three properties follow. The leak does not depend on any entry of $A$: it is set by $k$ and the block dimensions alone, so I write it $C_\nu$ for scalar blocks. It vanishes when the precision is added to the conditioning set, $\CMI(\mu;\eta\mid b,\beta)=0$, because given $\beta$ the state is Gaussian with precision $\beta A$. And its large-$\nu$ expansion, obtained symbolically from $h_\nu(n)=\tfrac n2\ln(2\pi e)+n/\nu+(2n-n^2)/(4\nu^2)+O(\nu^{-3})$, is
+\begin{equation}
+\CMI=\frac{d_\mu d_\eta}{2\nu^2}+O(\nu^{-3})=\frac{d_\mu d_\eta}{8k^2}+O(k^{-3}).
+\end{equation}
+In the Hessian language of the FEP literature \cite{Friston2021obs}, $\nabla_\mu\nabla_\eta(-\ln p)\neq0$ although $\nabla_\mu\nabla_\eta V=0$: the cross-derivative of the surprisal picks up a term proportional to $\nabla_\mu V\,\nabla_\eta V/(k+V)^2$ that sparse coupling cannot remove.
+
+For scalar blocks, $C_\nu=0.0424$ nats at $k=1$, $0.0256$ at $k=1.5$, $0.0171$ at $k=2$ and $0.0092$ at $k=3$. Monte Carlo estimates over the exact density, with a random sparse $A$ for every point, agree with (\ref{eq:leak}) within two standard errors across $k$ from 0.75 to 8 and for three block structures (figure~\ref{fig:universal}a; ESM, table~S2). Figure~\ref{fig:universal}b shows the approach to the asymptote: at $\nu=3$ the exact value is less than half of $d_\mu d_\eta/(2\nu^2)$, so the asymptotic form should not be used for heavy tails.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2.png}
+\caption{The adiabatic blanket leak. (\textit{a}) $\CMI(\mu;\eta\mid b)$ against the precision shape $k$ for three block structures. Lines: closed form, equation~(\ref{eq:leak}). Circles: Monte Carlo over the exact Student-$t$ densities, $n=200\,000$ samples per point, a new random sparse $A$ per point, seeds $1000i+j$; standard errors (0.0001--0.0013 nats) are smaller than the symbols. For scalar blocks the marginal index is $q_1=1+2/(2k+1)$, from 1.8 at $k=0.75$ to 1.12 at $k=8$. (\textit{b}) Exact leak for scalar blocks multiplied by $\nu^2$, against $\nu=2k$; it approaches $d_\mu d_\eta/2$ slowly.}
+\label{fig:universal}
+\end{figure}
+
+\subsection{Finite timescale separation: no precision variable restores the blanket}
+
+Real precision is not infinitely slow. At finite $\varepsilon$ the different modes of $A$ filter $1/\beta$ with different cut-offs, and this has a direct consequence.
+
+\textbf{Theorem 3(a).} For $\varepsilon>0$ and $Q=0$, the precision matrix of $x$ given the whole precision path has internal--external block
+\begin{equation}
+\left(\Sigma_t^{-1}\right)_{\mu\eta}=\sum_i\frac{\lambda_i\,c_i}{W_i(t)},\qquad c_i=v_{\mu i}v_{\eta i}.
+\end{equation}
+Since $\sum_i\lambda_ic_i=A_{\mu\eta}=0$, this block vanishes for every path only if all $W_i$ with $c_i\neq0$ are equal, which happens only in the limit $\varepsilon=0$. So for any finite timescale separation, conditioning on the blanket and on the entire precision history leaves internal and external states dependent. Conditioning on the current precision $\beta_t$ alone also leaves a leak, which the $k$-nearest-neighbour estimator resolves from $\varepsilon\approx1$ upwards (0.011 nats at $\varepsilon=3$ and 0.018 at $\varepsilon=10$ for the strongly coupled matrix at $k=1.5$; ESM, table~S3). The extended steady state $p(x,\beta)$ therefore has no Markov blanket, even when $\beta$ is counted as a blanket state.
+
+\textbf{Theorem 3(b).} For $k>1$, scalar blocks and small $\varepsilon$, the path-conditional leak is linear in $\varepsilon$:
+\begin{equation}
+\CMI(\mu;\eta\mid b,\beta_{\le t})\simeq\frac{\lambda_{\min}\,S}{(k-1)\,A_{\mu\mu}A_{\eta\eta}}\;\varepsilon,\qquad S=\sum_{i,j}\frac{\lambda_i\lambda_jc_ic_j}{\lambda_i+\lambda_j}>0.
+\label{eq:linear}
+\end{equation}
+The derivation (ESM~\S3) applies It\^o's formula to $1/\beta$ over windows short compared with $\tau$. The relative deviation of $1/W_i$ from $\beta$ is then a stationary Ornstein--Uhlenbeck functional of the precision noise, with covariance $(r_i+r_j)^{-1}$ between modes; the Gaussian CMI is half the squared partial correlation, and averaging uses $E[1/\beta]=k/(k-1)$. Unlike the adiabatic leak, this term depends on the couplings, through $S$.
+
+The exponent in (\ref{eq:linear}) carries information about the precision dynamics. The CIR process is rough, like Brownian motion. If the precision were differentiable in time, the first-order corrections to the $W_i$ would differ between modes only by the factor $1/r_i$; because $\lambda_i/r_i=1/(2\gamma)$ is the same for every mode, they would cancel in the internal--external block, and the leak would start at a higher power of $\varepsilon$: $\varepsilon^3$ if the derivative of the precision is itself rough, $\varepsilon^4$ if the precision is twice differentiable (ESM~\S3). A measured exponent near 1 would therefore indicate rough precision dynamics, and an exponent of 3 or more smooth dynamics.
+
+The exact path-conditional CMI, computed from simulated $W$ paths with no estimator, follows (\ref{eq:linear}) up to $\varepsilon\approx1$ (figure~\ref{fig:finite}a). For the strongly coupled matrix at $k=1.5$ the theory gives $0.00033$, $0.0011$, $0.0033$ and $0.0112$ nats at $\varepsilon=0.03$, $0.1$, $0.3$ and 1, against simulated values of $0.0004$, $0.0013$, $0.0038$ and $0.0106$. At $k=3$ the agreement is within 10\%. For the weakly coupled matrix $S$ predicts a slope twenty times smaller; the simulated values lie above that line by a factor of up to 2.5, so the linear law captures the dependence on coupling only to within this factor when the leak is very small. Beyond $\varepsilon\approx1$ the path leak saturates and then falls, because fast precision is averaged out and every $W_i$ tends to $E[1/\beta]$. When $k\le1$ the mean of $1/\beta$ diverges and the linear law fails; the fitted log--log slopes are 0.69 at $k=0.75$, 0.90 at $k=1$ and 1.03 at $k=1.5$. I conjecture a scaling $\varepsilon^{\min(k,1)}$, with a logarithmic correction at $k=1$; I have no proof.
+
+The total leak, without conditioning on precision, combines two opposing effects (figure~\ref{fig:finite}b). The coupling-dependent path term raises it; the averaging of fast precision makes the marginal more Gaussian and lowers it. For $\varepsilon\le0.1$ the total equals $C_\nu$ within Monte Carlo error (about $\pm10\%$). For the strongly coupled matrix it then rises to $0.032$ nats at $\varepsilon=1$ before falling; for the weakly coupled matrix it falls monotonically. The universal value (\ref{eq:leak}) is thus a statement about the adiabatic regime, and the edge of that regime can be measured.
+
+With a solenoidal flow ($Q\neq0$) the adiabatic leak is unchanged, as corollary~1 requires, and the finite-$\varepsilon$ behaviour is similar. The stiffness model has the same adiabatic leak but departs from it sooner: for the strongly coupled matrix the leak is 0.020 nats at $\varepsilon=0.1$ and 0.012 at $\varepsilon=1$ (ESM, table~S3).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3.png}
+\caption{Finite timescale separation, $Q=0$. (\textit{a}) Leak conditional on the blanket and on the whole precision path, computed exactly from simulated paths ($n=40\,000$ replicas, mean of three seeds; seed-to-seed standard deviations are smaller than the symbols). Lines: the linear law, equation~(\ref{eq:linear}), drawn up to $\varepsilon=3$. Squares: $k=0.75$, strongly coupled, where the linear law does not apply. (\textit{b}) Total leak $\CMI(\mu;\eta\mid b)$ at $k=1.5$, by Monte Carlo over the exact scale-mixture density ($n=20\,000$ evaluation points, a bank of $M=4000$ precision paths, two seeds; bars are half the difference between seeds). The leftmost point of each curve is the closed-form adiabatic value $C_\nu$, plotted at $\varepsilon=0.01$.}
+\label{fig:finite}
+\end{figure}
+
+\subsection{What the leak needs: shared precision, and a Gamma law}
+
+Two variants show which parts of the construction carry the result (figure~\ref{fig:variants}a). If each state has its own, independent Gamma precision, the noise becomes anisotropic and detailed balance is lost. The blanket then fails even when every precision is known: the exact CMI given all precisions is 0.096 nats at $k=1.5$ and 0.045 nats at $k=3$. These values exceed the leak of a shared precision even without conditioning (0.026 and 0.009 nats), which falls to zero once the shared precision is known. Only a shared, isotropic precision preserves conditional independence given precision, and even then only adiabatically.
+
+If the shared precision is log-normal instead of Gamma, with the marginal excess kurtosis matched to Gamma with $k=4$ (both 1.5), the leak is 0.0079 nats against 0.0057. Any shared precision fluctuation causes a leak, but the relation between the leak and the tail index is specific to the Gamma law, that is, to the $q$-Gaussian. Here the Tsallis description says more than a heavy-tail fit does: a measured $q$ predicts a leak only if the precision law is Gamma, and the two can be checked against each other.
+
+\subsection{Markov projection, the nonlinear Fokker--Planck equation and two surprisals}
+
+Marginalising the precision gives a process for $x$ alone. Its drift is unchanged, $f=-(\gamma I-Q)Ax$, and by Gy\"ongy's theorem \cite{Gyongy1986} the Markovian diffusion with the same one-time marginals has diffusion coefficient $D_\mathrm{eff}(x)=\gamma\,E[\beta^{-1}\mid x]$. In the adiabatic limit the posterior of $\beta$ given $x$ is $\mathrm{Gamma}(k+d/2,\ k+V)$, and its mean of $1/\beta$ gives the following result.
+
+\textbf{Theorem 4.}
+\begin{equation}
+D_\mathrm{eff}(x)=\gamma\,\frac{k+V(x)}{k+d/2-1}\;\propto\;\rho_\mathrm{st}(x)^{1-q_d},
+\label{eq:deff}
+\end{equation}
+where $\rho_\mathrm{st}$ is the Student-$t$ (\ref{eq:t}). The It\^o diffusion with drift $f$ and diffusion $D_\mathrm{eff}$ has zero probability flux at $\rho_\mathrm{st}$ (verified symbolically), and simulation of it reproduces the Student-$t$ (Kolmogorov--Smirnov $p=0.13$ at $k=1.5$ and $p=0.56$ at $k=3$). Its temporal correlations differ from those of the full model, because the memory carried by $\beta$ is lost.
+
+Equation~(\ref{eq:deff}) connects the model to the nonlinear Fokker--Planck equation (NLFPE) of nonextensive statistics \cite{Plastino1995,Borland1998}. Write $D_\mathrm{eff}=c\,\rho_\mathrm{st}^{1-q}$. The projected Fokker--Planck equation is $\partial_t\rho=\nabla\cdot[(\gamma I-Q)Ax\,\rho]+c\,\nabla^2(\rho_\mathrm{st}^{1-q}\rho)$. Replacing $\rho_\mathrm{st}$ by the current density $\rho$ gives $\partial_t\rho=\nabla\cdot[(\gamma I-Q)Ax\,\rho]+c\,\nabla^2\rho^{2-q}$, which is the NLFPE. The two equations share the stationary state and the zero-flux condition; they differ in transients, since the projection is linear in $\rho$ and the NLFPE is a mean-field equation. In this model, then, the NLFPE is the mean-field closure of the Markov projection of shared precision fluctuations. This gives a microscopic origin for the equation that Wedemann and Plastino used to describe neural network dynamics \cite{Wedemann2019,Wedemann2020}, and with $Q\neq0$ the solenoidal term $Q\nabla V$ satisfies both of their conditions, $\nabla\cdot(Q\nabla V)=0$ and $(Q\nabla V)\cdot\nabla V=0$ \cite{Wedemann2016}. In checking those papers I found that the stationary solution stated in \cite{Wedemann2020} needs a factor $1/(2-q)$ in the argument of the $q$-exponential to satisfy the equation, and that the sign of $\nabla\phi_0$ in one bracket of their equation~(25) should be positive; both corrections are checked in the code accompanying this paper (ESM~\S4).
+
+The projection also settles which surprisal the dynamics descends. Two exact Helmholtz forms hold:
+\begin{equation}
+f=-D_\mathrm{eff}(x)\,\nabla(-\ln p)+\nabla D_\mathrm{eff}\qquad\text{and}\qquad f=-\gamma\nabla V=-\gamma'\,\nabla\big(-\ln_{q_d}p\big),
+\label{eq:helm}
+\end{equation}
+with $Q=0$ and a constant $\gamma'>0$. The second holds because $-\ln_{q_d}p$, with $\ln_qx=(x^{1-q}-1)/(1-q)$, is an affine function of $V$. The Shannon surprisal is the potential of the flow with a state-dependent mobility; the Tsallis surprisal of matching index is the potential with a constant mobility. Both are exact, and the choice between them is a choice of how to split the flow and has no physical consequence.
+
+\subsection{The observer}
+
+Consider an agent that infers a hidden cause $s$ from observations $o=g(s)+\xi$, with $\xi\mid\beta\sim\mathcal{N}(0,(\beta\Pi)^{-1})$, $\beta\sim\mathrm{Gamma}(k,k)$, a Gaussian prior $s\sim\mathcal{N}(m,\Pi_s^{-1})$ and prediction error $\epsilon=o-g(s)$.
+
+\textbf{Proposition 1.} The ordinary (Shannon) variational free energy is an upper bound on surprisal both for the extended model with a mean-field posterior $Q(s)Q(\beta)$ and for the collapsed model with $\beta$ integrated out. Both give, at the fixed point, the update $\dot s\propto w(\epsilon)\,g'(s)^\top\Pi\epsilon-\Pi_s(s-m)$ with gain
+\begin{equation}
+w(\epsilon)=\frac{2k+d_o}{2k+\epsilon^\top\Pi\epsilon}.
+\label{eq:gain}
+\end{equation}
+The influence function $w(\epsilon)\epsilon$ rises, peaks and then falls; for $d_o=1$ the peak is at $|\epsilon|=\sqrt{2k}\,\sigma$ (figure~\ref{fig:variants}b). Large errors are discounted, which is the robust behaviour of Student-$t$ models \cite{LangeLittle1989} and of predictive coding with inferred precision \cite{Mathys2011}. This update rule is known. The new element is that the same $k$ that sets the peak of the influence function also sets the blanket leak (\ref{eq:leak}) and the effective diffusion (\ref{eq:deff}). A parameter fitted to one of these quantities predicts the other two.
+
+Two further facts concern $q$-logarithmic objectives (ESM~\S5). Because $\ln_q$ is strictly increasing, minimising the joint $-\ln_qp(o,s)$ gives the same posterior mode as minimising $-\ln p(o,s)$; numerically, $o=15$ gives $s^\ast=0.2678$ under both at $k=1.5$. The gradient, however, is rescaled, $\partial_s(-\ln_qp)=p^{1-q}\,\partial_s(-\ln p)$, so a $q$-gradient flow reaches the same fixed point at a state-dependent speed. If instead the $q$-logarithm is split additively across likelihood and prior, discarding the nonadditive cross-term $(1-q)\ln_qp(o\mid s)\ln_qp(s)$, the robustness disappears: $s^\ast$ becomes monotone in $o$ and reaches 2.71 at $o=15$. The robustness therefore comes from the nonadditive term.
+
+The observer also separates this framework from the R\'enyi formulation of the FEP \cite{Sajid2022}. With a linear $g$, a Gaussian generative model and a Gaussian recognition density, the exact posterior lies in the variational family, so every R\'enyi order returns it and the gain is linear in $\epsilon$. A gain that saturates and redescends requires the heavy-tailed generative model, and here its shape is fixed by the environment through $k$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig4.png}
+\caption{Which parts carry the result. (\textit{a}) Adiabatic leak for a shared Gamma precision (closed form), for independent Gamma precisions on each state with all precisions known ($k=1.5$; exact Gaussian CMI averaged over 40\,000 precision draws), for a shared Gamma precision with $k=4$ (closed form) and for a shared log-normal precision with the same marginal excess kurtosis, 1.5 (Monte Carlo over the exact density, $n=200\,000$, seed 20261216). (\textit{b}) Influence $w(\epsilon)\epsilon$ of a scalar prediction error under the gain of equation~(\ref{eq:gain}), in units of the noise scale $\sigma$. Dots mark the maxima at $\epsilon=\sqrt{2k}\,\sigma$. Dashed: the linear Gaussian influence, also returned by R\'enyi bounds with Gaussian models.}
+\label{fig:variants}
+\end{figure}
+
+\subsection{The $q\to1$ limit}
+
+\textbf{Theorem 5.} As $k\to\infty$ the precision variance $1/k$ vanishes, the CIR noise tends to zero uniformly on compact sets, and the joint law converges weakly to $\delta_1\otimes\mathcal{N}(0,A^{-1})$; the Student-$t$ density converges pointwise and therefore in $L^1$ (Scheff\'e's lemma). Every quantity reduces to its Gaussian counterpart: the adiabatic leak decays as $d_\mu d_\eta/(8k^2)$, the path leak as $1/(k-1)$, $D_\mathrm{eff}\to\gamma$, $q_n\to1$ and $w\to1$. At $k=\infty$ the model is the standard linear system of the FEP.
+
+\section{Discussion}
+
+The model has one ingredient beyond the standard linear FEP system, a shared precision that fluctuates as a Gamma process, and that ingredient produces both the $q$-Gaussian statistics of nonextensive mechanics and the failure of the Markov blanket. Both follow from one operation: integrating out a slow, shared variable fattens the tails of the marginal and couples variables that the fast dynamics keeps apart. Tsallis statistics describes the first effect exactly. The FEP, in its current formal statements, does not account for the second.
+
+The leak is small: a few hundredths of a nat for heavy tails, and of order $1/(8k^2)$ nats when the tails are mild. It is universal in the adiabatic limit, so it cannot be tuned away by choosing the couplings; it closes only when the precision is treated as part of the blanket; and that closure fails at any finite timescale separation in a way that depends on the couplings and on the roughness of the precision dynamics. Applied to the blanket construction, the result says that a system whose precision is regulated globally, as neuromodulatory gain is thought to be \cite{YuDayan2005,Kanai2015}, can have an exact blanket only if the regulating variable is included in the blanket and changes infinitely slowly. In any real system the blanket is approximate, and its error can be computed. This is a different reason for blanket failure from those discussed by Aguilera and colleagues \cite{Aguilera2022}, who showed that sparse coupling in the flow does not imply conditional independence in the density for general linear systems. Here sparse coupling is chosen so that the Gaussian blanket is exact, and it is the fluctuating precision that breaks it.
+
+The framework meets the four tests I set for it at the start of this work. It reduces to the Gaussian FEP as $q\to1$ (theorem 5). Its index is fixed by a measurable quantity, the relative variance of the precision, rather than fitted after the fact, and the index of each marginal follows from its dimension. It makes predictions that neither the Gaussian FEP nor the R\'enyi FEP makes: a universal adiabatic leak, the impossibility of a blanket at finite timescale separation, the requirement of shared isotropic precision, and a single $k$ that sets the leak, the effective diffusion and the observer's gain. These predictions can be tested in four ways.
+
+First, under any linear mixing of the states, as in volume conduction between neural sources and scalp electrodes, the observed signals remain multivariate Student-$t$ with the same $\nu$, so the excess of any CMI over its Gaussian value computed from the covariance is invariant. For $k=1.5$ the predicted excess is 0.0424 nats for pairwise mutual information and 0.0256 nats for the CMI of a triplet, and Monte Carlo over the exact density of five mixed channels gives 0.0426 and 0.0257 (ESM~\S6). Sensor noise hides the excess: with $k$-nearest-neighbour estimators, which also underestimate it, the excess was not detectable at a signal-to-noise ratio of 3. Estimates therefore need high signal-to-noise recordings and calibration against simulated data. Second, a shared precision makes the joint distribution elliptical, so the co-kurtosis of every pair, divided by its Gaussian value, exceeds 1 by the same amount for all pairs, one third of the excess kurtosis of each channel, whatever the correlation of the pair; independent local precisions make the co-kurtosis of weakly correlated pairs vanish. The ratio of the two discriminates shared from local precision without estimating any information quantity. Third, the slope of the leak against timescale separation, if precision can be manipulated or tracked (for example through pharmacological or task-driven changes in neuromodulatory tone), measures whether precision dynamics are rough or smooth. Finally, the same $k$ should appear in the amplitude statistics of evoked responses, in the leak, and in the saturation of trial-by-trial updating to large prediction errors; a mismatch between these three estimates would falsify the model.
+
+The work has several limitations. The model is linear, and I do not know how much of the closed form survives nonlinear flows, although the adiabatic argument needs only that the fixed-precision steady state be a Gaussian or Laplace density whose precision scales with $\beta$. The leak is a few hundredths of a nat, which requires long recordings to estimate. The total leak at finite $\varepsilon$ has no closed form yet, only the path-conditional part. The scaling at $k\le1$ is a conjecture. Whether a distributional $q$-free energy, $E_Q[-\ln_qp]-S_q[Q]$, bounds a $q$-surprisal remains open, and no result here depends on it. If precision is set by neuromodulatory gain that changes over seconds, and cortical states relax over tens of milliseconds, $\varepsilon$ would lie between $10^{-3}$ and $10^{-1}$, inside the regime where the universal value holds; but these timescales are assumed here and have not been measured, so the regime has to be established in each system.
+
+In Lakatos's sense the programme is, for now, progressive: $k$ is fixed once and predicts quantities that were not used to fix it. Two parts of my original plan did not survive. The universal leak holds only adiabatically, and the observer's update rule is the known Student-$t$ rule. Both negative results are reported with their evidence in the Results and the ESM.
+
+\section{Methods}
+
+\textbf{Simulation.} The precision was advanced with the exact CIR transition, a scaled noncentral $\chi^2$ variable with $2k$ degrees of freedom, so no discretisation bias enters $\beta$. The states were advanced with exact Ornstein--Uhlenbeck blocks, $x_{t+\Delta}=Mx_t+\beta_t^{-1/2}L\xi$ with $M=e^{-(\gamma I-Q)A\Delta}$ and $LL^\top=A^{-1}-MA^{-1}M^\top$, which are exact while $\beta$ is held constant over a step; the step was $\Delta\le\min(\tau/20,\,0.5/r_{\max})$. Each run evolved $N$ independent replicas from the adiabatic distribution for $20/r_{\min}$ time units, $\gamma=1$. The filtered precisions $W_i$ of equation~(\ref{eq:repr}) were integrated alongside with the exact exponential filter. Two test matrices were used, one with strong and one with weak coupling:
+\begin{equation*}
+A_1=\begin{pmatrix}1&-1&0\\-1&3&-1\\0&-1&1\end{pmatrix},\qquad A_2=\begin{pmatrix}1&-0.3&0\\-0.3&1.5&-0.3\\0&-0.3&1\end{pmatrix}.
+\end{equation*} A first version that used an Euler step for the CIR process produced spikes in $1/\beta$ and impossible leaks at large $\varepsilon$; it was discarded, and every reported number comes from the exact scheme. Three validations were run: the estimator against the closed form at $\varepsilon=0$; the direct SDE against the representation (\ref{eq:repr}); and the stationary mean and variance of $\beta$ (1.008 and 0.676 against 1 and 0.667 at $k=1.5$) (ESM, table~S1).
+
+\textbf{Information estimates.} Three estimators were used, in decreasing order of exactness. (i) Exact-density Monte Carlo: where the density is known (Student-$t$, or log-normal mixtures by Gauss--Hermite quadrature over $\ln\beta$), the CMI is the sample mean of $\ln p(\mu,b,\eta)+\ln p(b)-\ln p(\mu,b)-\ln p(\eta,b)$. (ii) Exact path-conditional CMI: given $W$, the state is Gaussian, and the CMI is $-\tfrac12\ln(1-\rho^2_{\mu\eta\mid b})$ averaged over replicas. (iii) Total leak at finite $\varepsilon$: the scale-mixture density was estimated with an independent bank of $M=4000$ simulated $W$ vectors and evaluated at $n=20\,000$ fresh samples; the bias from taking the logarithm of a Monte Carlo mean is of order $1/M$, and raising $M$ from 1000 to 4000 changed the result by $2\times10^{-5}$ nats at $\varepsilon=0$. At $\varepsilon=0$ this estimator returned 0.0232 nats against the closed form 0.0256, which sets its accuracy at about 10\%. A $k$-nearest-neighbour estimator \cite{Kraskov2004,FrenzelPompe2007} (maximum norm, 5 neighbours, rank-transformed coordinates) was used only for the scan with $Q\neq0$ and for the stiffness model; against the closed form its bias is $-0.001$ to $-0.002$ nats with a seed-to-seed spread of about $\pm0.003$ at $n=40\,000$.
+
+\textbf{Symbolic checks.} SymPy was used for the large-$\nu$ expansion of $h_\nu(n)$ and the leak, the zero-flux condition of the projected diffusion, both Helmholtz forms in (\ref{eq:helm}), the affine dependence of $-\ln_qp$ on $V$, the observer gains and the corrections to \cite{Wedemann2020}.
+
+\textbf{Reproducibility.} All code is in Python 3 (NumPy, SciPy, SymPy, Matplotlib), uses fixed seeds and runs on a two-core laptop without a graphics processor. The full parameter scan (64 configurations, three seeds each) takes about 30 minutes of single-core time and the finite-$\varepsilon$ total-leak estimate about 5 minutes; every other script takes less than two minutes. Each number in the text is printed by a named script into a stored output file, and a single command regenerates all outputs and figures (ESM, table~S5; repository \url{https://github.com/labneoc/superstatistical-markov-blankets}).
+
+\section*{Ethics}
+This work used no human or animal data.
+
+\section*{Data accessibility}
+All code, the stored output of every script and the script that builds the figures are available at \url{https://github.com/labneoc/superstatistical-markov-blankets} and are provided as electronic supplementary material. The proofs and supplementary tables are in the electronic supplementary material.
+
+\section*{Declaration of AI use}
+I used Claude (Anthropic; model Claude Opus 5.5) in December 2026 as a research assistant. It searched and summarised the literature and checked reference metadata against Crossref and arXiv; it wrote and ran the simulation, symbolic-verification and figure code under my direction; it checked derivations; and it drafted and edited parts of the text. I set the research question and the criteria the framework had to meet, directed each analysis, checked every derivation, number and reference, and revised the text. The complete code that the tool wrote and ran is provided with the paper, together with the stored output of each script, so that every result can be reproduced without the tool. I take full responsibility for the content.
+
+\section*{Authors' contributions}
+B.D.G.: conceptualisation, formal analysis, investigation, methodology, software, validation, visualisation, writing -- original draft, writing -- review and editing.
+
+\section*{Competing interests}
+I declare I have no competing interests.
+
+\section*{Funding}
+This work received no specific funding.
+
+\section*{Acknowledgements}
+This paper is the product of at least four years of thinking about why neural signals are heavy-tailed and what that implies for the free energy principle. I thank the colleagues with whom I have discussed $q$-statistics of brain signals over these years, in particular my co-authors on the subthalamic recordings \cite{Tavares2026}.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1pt}
+
+\bibitem{Friston2010} Friston K. 2010 The free-energy principle: a unified brain theory? \textit{Nat. Rev. Neurosci.} \textbf{11}, 127--138. (doi:10.1038/nrn2787)
+
+\bibitem{Friston2019} Friston K. 2019 A free energy principle for a particular physics. arXiv:1906.10184.
+
+\bibitem{Kirchhoff2018} Kirchhoff M, Parr T, Palacios E, Friston K, Kiverstein J. 2018 The Markov blankets of life: autonomy, active inference and the free energy principle. \textit{J. R. Soc. Interface} \textbf{15}, 20170792. (doi:10.1098/rsif.2017.0792)
+
+\bibitem{Parr2020} Parr T, Da Costa L, Friston K. 2020 Markov blankets, information geometry and stochastic thermodynamics. \textit{Phil. Trans. R. Soc. A} \textbf{378}, 20190159. (doi:10.1098/rsta.2019.0159)
+
+\bibitem{DaCosta2021} Da Costa L, Friston K, Heins C, Pavliotis GA. 2021 Bayesian mechanics for stationary processes. \textit{Proc. R. Soc. A} \textbf{477}, 20210518. (doi:10.1098/rspa.2021.0518)
+
+\bibitem{Friston2021obs} Friston KJ, Da Costa L, Parr T. 2021 Some interesting observations on the free energy principle. \textit{Entropy} \textbf{23}, 1076. (doi:10.3390/e23081076)
+
+\bibitem{Biehl2021} Biehl M, Pollock FA, Kanai R. 2021 A technical critique of some parts of the free energy principle. \textit{Entropy} \textbf{23}, 293. (doi:10.3390/e23030293)
+
+\bibitem{Aguilera2022} Aguilera M, Millidge B, Tschantz A, Buckley CL. 2022 How particular is the physics of the free energy principle? \textit{Phys. Life Rev.} \textbf{40}, 24--50. (doi:10.1016/j.plrev.2021.11.001)
+
+\bibitem{Heins2022} Heins C, Da Costa L. 2022 Sparse coupling and Markov blankets. \textit{Phys. Life Rev.} \textbf{42}, 33--39. (doi:10.1016/j.plrev.2022.06.001)
+
+\bibitem{Bruineberg2022} Bruineberg J, Do{\l}{\k{e}}ga K, Dewhurst J, Baltieri M. 2022 The emperor's new Markov blankets. \textit{Behav. Brain Sci.} \textbf{45}, e183. (doi:10.1017/S0140525X21002351)
+
+\bibitem{Tsallis1988} Tsallis C. 1988 Possible generalization of Boltzmann--Gibbs statistics. \textit{J. Stat. Phys.} \textbf{52}, 479--487. (doi:10.1007/BF01016429)
+
+\bibitem{Tsallis2009} Tsallis C. 2009 \textit{Introduction to nonextensive statistical mechanics: approaching a complex world}. New York, NY: Springer. (doi:10.1007/978-0-387-85359-8)
+
+\bibitem{Abramov2023} Abramov DM, Tsallis C, Lima HS. 2023 Neural complexity through a nonextensive statistical--mechanical approach of human electroencephalograms. \textit{Sci. Rep.} \textbf{13}. (doi:10.1038/s41598-023-37219-5)
+
+\bibitem{Tavares2026} Tavares ALS, Lima HS, Martins Neto AP, Gomes BD, Tsallis C. 2026 Deep brain microelectrode signal: $q$-statistical approach. arXiv:2603.27322.
+
+\bibitem{Beck2001} Beck C. 2001 Dynamical foundations of nonextensive statistical mechanics. \textit{Phys. Rev. Lett.} \textbf{87}, 180601. (doi:10.1103/PhysRevLett.87.180601)
+
+\bibitem{Wilk2000} Wilk G, W{\l}odarczyk Z. 2000 Interpretation of the nonextensivity parameter $q$ in some applications of Tsallis statistics and L\'evy distributions. \textit{Phys. Rev. Lett.} \textbf{84}, 2770--2773. (doi:10.1103/PhysRevLett.84.2770)
+
+\bibitem{BeckCohen2003} Beck C, Cohen EGD. 2003 Superstatistics. \textit{Physica A} \textbf{322}, 267--275. (doi:10.1016/S0378-4371(03)00019-0)
+
+\bibitem{Feldman2010} Feldman H, Friston KJ. 2010 Attention, uncertainty, and free-energy. \textit{Front. Hum. Neurosci.} \textbf{4}, 215. (doi:10.3389/fnhum.2010.00215)
+
+\bibitem{Mathys2011} Mathys C, Daunizeau J, Friston KJ, Stephan KE. 2011 A Bayesian foundation for individual learning under uncertainty. \textit{Front. Hum. Neurosci.} \textbf{5}, 39. (doi:10.3389/fnhum.2011.00039)
+
+\bibitem{Kanai2015} Kanai R, Komura Y, Shipp S, Friston K. 2015 Cerebral hierarchies: predictive processing, precision and the pulvinar. \textit{Phil. Trans. R. Soc. B} \textbf{370}, 20140169. (doi:10.1098/rstb.2014.0169)
+
+\bibitem{YuDayan2005} Yu AJ, Dayan P. 2005 Uncertainty, neuromodulation, and attention. \textit{Neuron} \textbf{46}, 681--692. (doi:10.1016/j.neuron.2005.04.026)
+
+\bibitem{Parr2017} Parr T, Friston KJ. 2017 Uncertainty, epistemics and active inference. \textit{J. R. Soc. Interface} \textbf{14}, 20170376. (doi:10.1098/rsif.2017.0376)
+
+\bibitem{Sajid2022} Sajid N, Faccio F, Da Costa L, Parr T, Schmidhuber J, Friston K. 2022 Bayesian brains and the R\'enyi divergence. \textit{Neural Comput.} \textbf{34}, 829--855. (doi:10.1162/neco\_a\_01484)
+
+\bibitem{LiTurner2016} Li Y, Turner RE. 2016 R\'enyi divergence variational inference. In \textit{Advances in Neural Information Processing Systems 29}. arXiv:1602.02311.
+
+\bibitem{Nelson2025} Nelson KP, Oliveira I, Al-Najafi A, Zhang F, Ng HKT. 2025 Variational inference optimized using the curved geometry of coupled free energy. arXiv:2506.09091.
+
+\bibitem{Venkatesan2011} Venkatesan RC, Plastino A. 2011 Deformed statistics free energy model for source separation using unsupervised learning. arXiv:1102.5396.
+
+\bibitem{Plastino1995} Plastino AR, Plastino A. 1995 Non-extensive statistical mechanics and generalized Fokker--Planck equation. \textit{Physica A} \textbf{222}, 347--354. (doi:10.1016/0378-4371(95)00211-1)
+
+\bibitem{Borland1998} Borland L. 1998 Microscopic dynamics of the nonlinear Fokker--Planck equation: a phenomenological model. \textit{Phys. Rev. E} \textbf{57}, 6634--6642. (doi:10.1103/PhysRevE.57.6634)
+
+\bibitem{Wedemann2016} Wedemann RS, Plastino AR, Tsallis C. 2016 Curl forces and the nonlinear Fokker--Planck equation. \textit{Phys. Rev. E} \textbf{94}, 062105. (doi:10.1103/PhysRevE.94.062105)
+
+\bibitem{Wedemann2019} Wedemann RS, Plastino AR. 2019 A nonlinear Fokker--Planck description of continuous neural network dynamics. In \textit{Artificial neural networks and machine learning -- ICANN 2019}. Lecture Notes in Computer Science, pp. 43--56. Cham, Switzerland: Springer. (doi:10.1007/978-3-030-30487-4\_4)
+
+\bibitem{Wedemann2020} Wedemann RS, Plastino AR. 2020 Nonlinear, nonequilibrium landscape approach to neural network dynamics. In \textit{Artificial neural networks and machine learning -- ICANN 2020}. Lecture Notes in Computer Science, pp. 180--191. Cham, Switzerland: Springer. (doi:10.1007/978-3-030-61616-8\_15)
+
+\bibitem{CIR1985} Cox JC, Ingersoll JE, Ross SA. 1985 A theory of the term structure of interest rates. \textit{Econometrica} \textbf{53}, 385--407. (doi:10.2307/1911242)
+
+\bibitem{Tsallis1998} Tsallis C, Mendes RS, Plastino AR. 1998 The role of constraints within generalized nonextensive statistics. \textit{Physica A} \textbf{261}, 534--554. (doi:10.1016/S0378-4371(98)00437-3)
+
+\bibitem{AndrewsMallows1974} Andrews DF, Mallows CL. 1974 Scale mixtures of normal distributions. \textit{J. R. Stat. Soc. B} \textbf{36}, 99--102. (doi:10.1111/j.2517-6161.1974.tb00989.x)
+
+\bibitem{KotzNadarajah2004} Kotz S, Nadarajah S. 2004 \textit{Multivariate t distributions and their applications}. Cambridge, UK: Cambridge University Press. (doi:10.1017/CBO9780511550683)
+
+\bibitem{Gyongy1986} Gy\"ongy I. 1986 Mimicking the one-dimensional marginal distributions of processes having an It\^o differential. \textit{Probab. Theory Relat. Fields} \textbf{71}, 501--516. (doi:10.1007/BF00699039)
+
+\bibitem{LangeLittle1989} Lange KL, Little RJA, Taylor JMG. 1989 Robust statistical modeling using the $t$ distribution. \textit{J. Am. Stat. Assoc.} \textbf{84}, 881--896. (doi:10.1080/01621459.1989.10478852)
+
+\bibitem{Kraskov2004} Kraskov A, St\"ogbauer H, Grassberger P. 2004 Estimating mutual information. \textit{Phys. Rev. E} \textbf{69}, 066138. (doi:10.1103/PhysRevE.69.066138)
+
+\bibitem{FrenzelPompe2007} Frenzel S, Pompe B. 2007 Partial mutual information for coupling analysis of multivariate time series. \textit{Phys. Rev. Lett.} \textbf{99}, 204101. (doi:10.1103/PhysRevLett.99.204101)
+
+\end{thebibliography}
+\end{document}

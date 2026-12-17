@@ -1,0 +1,176 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{courier}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\CMI}{\mathrm{CMI}}
+\newcommand{\dd}{\mathrm{d}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\begin{document}
+\begin{center}
+{\large\bfseries Electronic supplementary material}\\[0.5em]
+{\bfseries Shared precision fluctuations break Markov blankets: superstatistics links nonadditive entropy to the free energy principle}\\[0.5em]
+Bruno Duarte Gomes
+\end{center}
+
+\noindent Notation follows the main text. Natural logarithms throughout. Every number below is printed by a script in the accompanying code archive (\texttt{code/}) into a stored output file (\texttt{results/}); table~S5 maps results to scripts. The code is also available at \url{https://github.com/labneoc/superstatistical-markov-blankets}.
+
+\section*{S1. Theorem 1: exact representation}
+
+Take $Q=0$ and fix a precision path $\{\beta_s\}$. Equation~(1) of the main text is then the linear SDE $\dd x=-\gamma Ax\,\dd t+\sqrt{2\gamma/\beta_t}\,\dd W_t$, whose solution started in the infinite past is
+\begin{equation*}
+x_t=\int_0^\infty e^{-\gamma Au}\sqrt{2\gamma/\beta_{t-u}}\;\dd W_{t-u}.
+\end{equation*}
+This is a Gaussian vector with mean zero and covariance, by the It\^o isometry,
+\begin{equation*}
+\Sigma_t=\int_0^\infty e^{-\gamma Au}\,\frac{2\gamma}{\beta_{t-u}}\,e^{-\gamma Au}\,\dd u
+=\sum_i v_iv_i^\top\int_0^\infty 2\gamma e^{-2\gamma\lambda_iu}\beta_{t-u}^{-1}\dd u=\sum_i\frac{W_i(t)}{\lambda_i}v_iv_i^\top,
+\end{equation*}
+with $W_i(t)=\int_0^\infty r_ie^{-r_iu}\beta_{t-u}^{-1}\dd u$ and $r_i=2\gamma\lambda_i$. Each $W_i$ is the output of a first-order low-pass filter with rate $r_i$ applied to $1/\beta$, so it obeys $\dot W_i=r_i(\beta^{-1}-W_i)$, which is how it is integrated in the simulations. With $Q\neq0$ the same integral holds with $e^{-(\gamma I-Q)Au}$, but the eigenmodes of $A$ no longer decouple.
+
+\textit{Adiabatic limit.} If $\tau\gg1/r_{\min}$, $\beta$ is constant over the memory of every filter and $W_i\to1/\beta_t$, so $\Sigma_t\to(\beta_tA)^{-1}$. For fixed $\beta$ and any antisymmetric $Q$, $\Sigma=(\beta A)^{-1}$ solves the Lyapunov equation $(\gamma I-Q)A\Sigma+\Sigma A(\gamma I+Q)=2\gamma\beta^{-1}I$, because $-QA\Sigma+\Sigma AQ=\beta^{-1}(-Q+Q)=0$. Mixing $\mathcal N(0,(\beta A)^{-1})$ over $\beta\sim\mathrm{Gamma}(k,\text{rate }k)$ gives
+\begin{equation*}
+p(x)=\int_0^\infty\frac{\beta^{d/2}|A|^{1/2}}{(2\pi)^{d/2}}e^{-\beta V}\frac{k^k\beta^{k-1}e^{-k\beta}}{\Gamma(k)}\dd\beta
+=\frac{\Gamma(k+d/2)}{\Gamma(k)}\frac{|A|^{1/2}}{(2\pi k)^{d/2}}\Big(1+\frac Vk\Big)^{-(k+d/2)},
+\end{equation*}
+a multivariate $t$ with $\nu=2k$ and scale matrix $A^{-1}$. Writing $(1+V/k)^{-(k+d/2)}=[1+(q-1)\beta^\ast V]^{-1/(q-1)}$ requires $1/(q-1)=k+d/2$, i.e.\ $q_d=1+2/(2k+d)$, and $\beta^\ast=(2k+d)/(2k)$.
+
+\begin{table}[h]\centering\small
+\caption{Validation of the simulator (strongly coupled matrix $A_1$, $k=1.5$, temperature model, $Q=0$; script \texttt{run\_validate.py}). Reference column: theory for $\beta$; samples drawn from the representation of theorem~1 for the variances and quantiles (the exact stationary variances are $E[1/\beta]\,(A_1^{-1})_{ii}=(6,3,6)$ at every $\varepsilon$); closed form, equation~(4) of the main text, for the estimator.}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lll}\toprule
+Check & Direct simulation & Reference\\\midrule
+Stationary $\beta$: mean, variance ($\varepsilon=1$) & 1.0084, 0.6758 & 1, 0.6667\\
+Variances of $x$, direct SDE vs representation, $\varepsilon=0.1$ & (6.05, 3.01, 6.05) & (5.92, 2.96, 5.82)\\
+\quad $\varepsilon=1$ & (6.23, 3.07, 6.01) & (5.93, 2.94, 5.94)\\
+\quad $\varepsilon=10$ & (5.94, 3.03, 6.03) & (5.93, 3.00, 6.00)\\
+Quantiles of $|x_\mu|$ (50, 90, 99\%), $\varepsilon=0.1$ & (1.12, 3.47, 8.89) & (1.10, 3.46, 8.56)\\
+\quad $\varepsilon=1$ & (1.30, 3.81, 8.00) & (1.27, 3.75, 8.01)\\
+\quad $\varepsilon=10$ & (1.53, 3.94, 6.70) & (1.52, 3.92, 6.85)\\
+$k$-NN estimator at $\varepsilon=0$, $k=1$ / 1.5 / 3 / 6 & 0.0410 / 0.0243 / 0.0069 / 0.0024 & 0.0424 / 0.0256 / 0.0092 / 0.0028\\
+\bottomrule\end{tabular}}
+\end{table}
+
+\section*{S2. Theorem 2: the adiabatic leak}
+
+For an $n$-dimensional $t$ with scale matrix $S$ and $\nu$ degrees of freedom, $H=\tfrac12\ln|S|+h_\nu(n)$ with $h_\nu(n)$ as in the main text \cite{kn}. All marginals of a multivariate $t$ are $t$ with the same $\nu$ and the corresponding sub-block of $S$. Hence
+\begin{multline*}
+\CMI(\mu;\eta\mid b)=H(\mu,b)+H(\eta,b)-H(b)-H(\mu,b,\eta)\\
+=\underbrace{\tfrac12\ln\frac{|S_{\mu b}||S_{\eta b}|}{|S_b||S|}}_{\text{Gaussian CMI}}+h_\nu(d_\mu{+}d_b)+h_\nu(d_\eta{+}d_b)-h_\nu(d_b)-h_\nu(d).
+\end{multline*}
+With $S=A^{-1}$ and $A_{\mu\eta}=0$, a Gaussian with covariance $S$ has $\mu\perp\eta\mid b$, so the first term is zero. Given $\beta$, the state is Gaussian with precision $\beta A$, so $\CMI(\mu;\eta\mid b,\beta)=0$.
+
+\textit{Expansion.} With $\epsilon=1/\nu$, Stirling's series for $\ln\Gamma$ and the asymptotic series for $\psi$ give (SymPy, \texttt{symbolic\_checks.py})
+$h_\nu(n)=\tfrac n2\ln(2\pi e)+n\epsilon+\tfrac{2n-n^2}{4}\epsilon^2+O(\epsilon^3)$. In the combination of theorem~2 the constant and linear terms cancel, and the quadratic terms give $-\tfrac14[(d_\mu+d_b)^2+(d_\eta+d_b)^2-d_b^2-d^2]\epsilon^2=\tfrac12d_\mu d_\eta\epsilon^2$.
+
+\begin{table}[h]\centering\small
+\caption{Closed form against exact-density Monte Carlo. Top: $\nu=3$, five block structures, $n=2\times10^5$ (script \texttt{extra\_tests.py}). Bottom: scalar blocks across $k$, $n=2\times10^5$ per point, a new random sparse $A$ per point (script \texttt{figures/make\_figures.py}, output \texttt{figures/fig2\_mc.txt}); the standard error is 0.0001--0.0009 nats.}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lccccc}\toprule
+$(d_\mu,d_b,d_\eta)$ & (1,1,1) & (2,1,2) & (1,2,1) & (2,2,1) & (3,1,1)\\\midrule
+Closed form & 0.02564 & 0.07213 & 0.01713 & 0.02936 & 0.05500\\
+Monte Carlo & 0.02606 & 0.07236 & 0.01753 & 0.03061 & 0.05523\\
+\bottomrule\end{tabular}}\\[0.8em]
+\adjustbox{max width=\textwidth}{\begin{tabular}{lccccccc}\toprule
+$k$ & 0.75 & 1 & 1.5 & 2 & 3 & 5 & 8\\\midrule
+Closed form & 0.05764 & 0.04241 & 0.02564 & 0.01713 & 0.00917 & 0.00387 & 0.00166\\
+Monte Carlo & 0.05681 & 0.04095 & 0.02545 & 0.01632 & 0.00924 & 0.00404 & 0.00185\\
+\bottomrule\end{tabular}}
+\end{table}
+
+\section*{S3. Theorem 3: finite timescale separation}
+
+\textit{(a)} From theorem 1, $\Sigma_t^{-1}=\sum_i(\lambda_i/W_i)v_iv_i^\top$, so $(\Sigma_t^{-1})_{\mu\eta}=\sum_i\lambda_ic_i/W_i$ with $c_i=v_{\mu i}v_{\eta i}$. Sparse coupling means $\sum_i\lambda_ic_i=0$. If all $W_i$ with $c_i\ne0$ are equal, the block is zero. Otherwise it is a nonzero linear combination of the $1/W_i$, which differ from path to path because the filters have different rates, and it is generically nonzero. Since the conditional law given the path is Gaussian, a nonzero precision block means conditional dependence.
+
+\textit{(b)} Let $y=1/\beta$. By It\^o's formula applied to the CIR equation,
+$\dd y=\big[-y^2(1-\beta)/\tau+y^3\cdot 2\beta/(k\tau)\big]\dd t-y^2\sqrt{2\beta/(k\tau)}\,\dd B_t$.
+Over a window $u\lesssim1/r_i\ll\tau$ the drift contributes $O(u/\tau)$ and the noise $O(\sqrt{u/\tau})$, so to leading order $y_{t-u}-y_t\approx\beta_t^{-2}\sqrt{2\beta_t/(k\tau)}\,(B_t-B_{t-u})$. Then
+\begin{equation*}
+W_i-\beta_t^{-1}\approx\beta_t^{-3/2}\sqrt{\tfrac{2}{k\tau}}\int_0^\infty r_ie^{-r_iu}(B_t-B_{t-u})\,\dd u
+=\beta_t^{-3/2}\sqrt{\tfrac{2}{k\tau}}\,G_i,\qquad G_i=\int_0^\infty e^{-r_iu}\,\dd B_{t-u},
+\end{equation*}
+after integration by parts, and $\mathrm{Cov}(G_i,G_j)=1/(r_i+r_j)$. The relative deviation of the filtered precision is $\delta_i=(1/W_i-\beta)/\beta\approx-\sqrt{2/(k\tau\beta)}\,G_i$. Therefore $(\Sigma^{-1})_{\mu\eta}=\beta\sum_i\lambda_ic_i(1+\delta_i)=\beta\sum_i\lambda_ic_i\delta_i$, while the diagonal blocks are $\beta A_{\mu\mu}$ and $\beta A_{\eta\eta}$ to leading order. The squared partial correlation is $\rho^2\approx(\sum_i\lambda_ic_i\delta_i)^2/(A_{\mu\mu}A_{\eta\eta})$ and the Gaussian CMI is $\approx\tfrac12\rho^2$. Taking expectations,
+\begin{equation*}
+E[\CMI]\approx\frac{1}{2A_{\mu\mu}A_{\eta\eta}}\cdot\frac{2}{k\tau}E[\beta^{-1}]\sum_{ij}\frac{\lambda_i\lambda_jc_ic_j}{r_i+r_j}
+=\frac{1}{(k-1)\tau}\cdot\frac{S}{2\gamma A_{\mu\mu}A_{\eta\eta}},
+\end{equation*}
+using $E[1/\beta]=k/(k-1)$ for $k>1$. With $\varepsilon=\tau_x/\tau=1/(2\gamma\lambda_{\min}\tau)$ this is equation~(8) of the main text. $S$ is a positive quadratic form because $1/(\lambda_i+\lambda_j)=\int_0^\infty e^{-(\lambda_i+\lambda_j)s}\dd s$ is a positive-definite kernel, and it is not zero unless all $\lambda_ic_i$ vanish.
+
+\textit{Smooth precision.} If $\beta$ were differentiable, $y_{t-u}-y_t\approx-\dot y_tu$, so $W_i-y_t\approx-\dot y_t/r_i$ and $\delta_i\approx\dot y_t/(y_tr_i)$, which is of order $\varepsilon$. Then $\sum_i\lambda_ic_i\delta_i\propto\dot y_t\sum_i\lambda_ic_i/r_i=\dot y_t(2\gamma)^{-1}\sum_ic_i=0$, since $\sum_ic_i=(VV^\top)_{\mu\eta}=0$, and the first-order term cancels. If $y$ is twice differentiable, the second-order terms ($\ddot y_t/r_i^2$ and $\dot y_t^2/r_i^2$) enter with the weight $\sum_i\lambda_ic_i/r_i^2=(A^{-1})_{\mu\eta}/(4\gamma^2)$, which is generically nonzero; then $\rho=O(\varepsilon^2)$ and the leak, $\tfrac12\rho^2$, is $O(\varepsilon^4)$. If $\dot y$ is itself rough like Brownian motion, the remainder of the expansion over a window of length $1/r_i$ is $O(\varepsilon^{3/2})$, and the leak is $O(\varepsilon^3)$. In both cases the exponent exceeds the value 1 found for the CIR precision.
+
+\begin{table}[h]\centering\small
+\caption{Leak against timescale ratio. Path-conditional leak (exact given $W$, $n=4\times10^4$, mean of three seeds; \texttt{run\_scan.py}) with the linear theory; total leak for the temperature model (exact scale-mixture Monte Carlo, two seeds; \texttt{exact\_bank\_cmi.py}); $k$-NN totals for $Q\neq0$ and for the stiffness model, and $k$-NN leak given the blanket and the current precision (\texttt{run\_scan.py}, seed standard deviation 0.001--0.004). All at $k=1.5$, matrix $A_1$, unless stated.}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcccccc}\toprule
+$\varepsilon$ & 0.1 & 0.3 & 1 & 3 & 10 & 30\\\midrule
+Path leak, simulated & 0.0013 & 0.0038 & 0.0106 & 0.0192 & 0.0210 & 0.0136\\
+Path leak, linear theory & 0.0011 & 0.0033 & 0.0112 & -- & -- & --\\
+Path leak, $k=3$, simulated / theory & 0.0003/0.0003 & 0.0009/0.0008 & 0.0026/0.0028 & 0.0051 & 0.0057 & 0.0037\\
+Total leak, $A_1$ & 0.0265 & 0.0302 & 0.0325 & 0.0272 & 0.0173 & 0.0089\\
+Total leak, $A_2$ & 0.0249 & 0.0239 & 0.0176 & 0.0104 & 0.0027 & 0.0014\\
+$k$-NN, $Q\neq0$, $A_1$ & 0.027 & 0.027 & 0.023 & 0.023 & 0.016 & 0.010\\
+$k$-NN, stiffness model, $A_1$ & 0.020 & 0.015 & 0.012 & 0.006 & 0.005 & 0.003\\
+$k$-NN, given $b$ and current $\beta_t$, $A_1$ & $-0.0003$ & $-0.0001$ & 0.0018 & 0.0108 & 0.0176 & 0.0064\\
+\bottomrule\end{tabular}}\\[0.5em]
+Heavy regime, path leak for $A_1$ at $\varepsilon=0.01,0.03,0.1,0.3$, slopes fitted on log--log axes over this range (\texttt{regime\_and\_proxy.py}): $k=0.75$: 0.0050, 0.0100, 0.0231, 0.0525 (slope 0.69); $k=1$: 0.0008, 0.0020, 0.0062, 0.0156 (slope 0.90); $k=1.5$: 0.0001, 0.0004, 0.0013, 0.0036 (slope 1.03). Adiabatic $k$-NN estimates at $\varepsilon=0$ were 0.0230 ($A_1$) and 0.0227 ($A_2$) for every model, against $C_\nu=0.0256$; the difference is within the estimator's bias (about $-0.001$ to $-0.002$ nats) plus its seed-to-seed spread.
+\end{table}
+
+\section*{S4. Theorem 4: Markov projection}
+
+By Gy\"ongy's theorem, the It\^o process with drift $E[f\mid x]=f(x)$ and diffusion matrix $E[\gamma\beta^{-1}I\mid x]$ has the same one-time marginals as $x_t$. At stationarity in the adiabatic limit, $p(\beta\mid x)\propto\beta^{d/2}e^{-\beta V}\beta^{k-1}e^{-k\beta}$, i.e.\ $\mathrm{Gamma}(k+d/2,\ k+V)$, whose mean of $1/\beta$ is $(k+V)/(k+d/2-1)$ when $k+d/2>1$. Zero flux: the probability current is $J=f\rho-\nabla(D_\mathrm{eff}\rho)$ with $f=-\gamma\nabla V$ and $\rho\propto(1+V/k)^{-(k+d/2)}$. Since $D_\mathrm{eff}\rho=\gamma k(1+V/k)\rho/(k+d/2-1)\propto(1+V/k)^{-(k+d/2-1)}$, its gradient is $-\gamma\rho\nabla V$, so $J=0$ (also checked symbolically, \texttt{symbolic\_checks.py}). The first Helmholtz form is the stationary It\^o identity $f=-D\nabla(-\ln\rho)+\nabla D$. For the second, $\rho^{1-q_d}=Z^{q_d-1}(1+V/k)$, so $-\ln_{q_d}\rho=[1-Z^{q_d-1}(1+V/k)]/(1-q_d)$, an increasing affine function of $V$ with slope $Z^{q_d-1}/(k(q_d-1))$, and $f=-\gamma\nabla V=-\gamma'\nabla(-\ln_{q_d}\rho)$ with $\gamma'=\gamma k(q_d-1)Z^{1-q_d}$. Simulation of the projected diffusion (\texttt{projection\_check.py}; Euler--Maruyama, $\Delta t=0.002$, $T=40$, $n=10^5$ replicas, $\gamma=1$, $a=2$, $d=1$): the 75, 90, 99 and 99.9\% quantiles of one coordinate were (0.535, 1.151, 3.224, 7.756) against (0.541, 1.158, 3.211, 7.223) for the $t$ at $k=1.5$ (KS $p=0.13$), and (0.504, 1.011, 2.223, 3.656) against (0.507, 1.018, 2.222, 3.682) at $k=3$ (KS $p=0.56$); the simulated medians were $-0.004$ and $-0.003$.
+
+\textit{Corrections to Wedemann and Plastino (ICANN 2020).} For the NLFPE $\partial_t\rho=\nabla\cdot(\rho\nabla\phi_0)+D\nabla^2\rho^{2-q}$ (in their notation, with $K=-\nabla\phi_0$), the stationary solution is $\rho\propto e_q[-(\alpha_0+\phi_0)/((2-q)D)]$: the residual of the equation is of order $10^{-16}$ for this form and 0.30 for the form without the factor $1/(2-q)$ (one- and two-dimensional examples, the latter with a solenoidal term). In their H-theorem (their equation~(25)) the bracket must read $D\frac{2-q}{1-q}\partial_i\rho^{1-q}+\partial_i\phi_0$: with $F=D\int(\rho^{2-q}-\rho)/(1-q)+\int\phi_0\rho$, the functional derivative is $\mu=D\frac{2-q}{1-q}\rho^{1-q}+\phi_0$, and their nonlinear Fokker--Planck equation with $K=-G\nabla\phi_0$ is $\partial_t\rho=\nabla\cdot(\rho G\nabla\mu)$, so $\dd F/\dd t=-\int\rho\,\nabla\mu^\top G\nabla\mu$. With the minus sign the equation is not recovered. Both checks are in \texttt{wedemann\_plastino\_}\linebreak\texttt{stationary\_check.py}.
+
+\section*{S5. The observer and $q$-logarithmic objectives}
+
+With $o\mid s,\beta\sim\mathcal N(g(s),(\beta\Pi)^{-1})$ and $\beta\sim\mathrm{Gamma}(k,k)$, the collapsed likelihood is a $t$ density, $-\ln p(o\mid s)=\tfrac{2k+d_o}{2}\ln(1+\epsilon^\top\Pi\epsilon/(2k))+\mathrm{const}$, whose gradient in $\epsilon$ is $w(\epsilon)\Pi\epsilon$ with $w=(2k+d_o)/(2k+\epsilon^\top\Pi\epsilon)$. Under the mean-field posterior $Q(s)Q(\beta)$, the optimal $Q(\beta)$ is $\mathrm{Gamma}(k+d_o/2,\ k+\tfrac12\langle\epsilon^\top\Pi\epsilon\rangle)$ and the $s$-update is weighted by $\langle\beta\rangle$, which at a point estimate equals $w$. Both are standard variational bounds. Posterior modes for a scalar model with $g(s)=s$, prior $\mathcal N(0,1)$, unit noise scale, $k=1.5$ and $q=q_1=1.5$ (\texttt{observer\_qlog\_check.py}):
+
+\begin{table}[h]\centering\small
+\caption{Posterior mode $s^\ast$ for increasing observation $o$.}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lccccccc}\toprule
+$o$ & 0.5 & 1 & 2 & 3 & 5 & 8 & 15\\\midrule
+Shannon & 0.2838 & 0.5558 & 1.0000 & 1.1523 & 0.8162 & 0.5067 & 0.2678\\
+Joint $-\ln_q p(o,s)$ & 0.2838 & 0.5558 & 1.0000 & 1.1523 & 0.8162 & 0.5067 & 0.2678\\
+Split $-\ln_qp(o\mid s)-\ln_qp(s)$ & 0.2882 & 0.5621 & 1.0314 & 1.3863 & 1.8529 & 2.2507 & 2.7125\\
+\bottomrule\end{tabular}}
+\end{table}
+\noindent The gradient identity $\partial_s(-\ln_qp)=p^{1-q}\partial_s(-\ln p)$ was confirmed numerically ($-3.342417$ for both sides at a test point).
+
+\section*{S6. Linear mixing}
+
+If $y=Mx$ with $x$ multivariate $t$ (scale $S$, $\nu$), then $y$ is multivariate $t$ with scale $MSM^\top$ and the same $\nu$. Every information quantity of $y$ therefore splits into its Gaussian value computed from the scale matrix plus a term that depends only on $\nu$ and the dimensions: for a pair, $\mathrm{MI}-\mathrm{MI}_\mathrm{Gauss}=2h_\nu(1)-h_\nu(2)$; for a triplet with scalar blocks, $\CMI-\CMI_\mathrm{Gauss}=C_\nu$. With six densely coupled sources, $k=1.5$, and five channels mixed by a random $5\times6$ matrix (\texttt{eeg\_mixing\_check.py}), exact-density Monte Carlo ($n=3\times10^5$) gave excesses of 0.0426 (MI) and 0.0257 (CMI) against the predicted 0.0424 and 0.0256. The $k$-NN estimator returned 0.017$\pm$0.005 without sensor noise, 0.011$\pm$0.007 at a signal-to-noise ratio of 10, and values indistinguishable from zero at ratios of 3 and 1.
+
+\section*{S7. Reproducibility}
+
+\begin{table}[h]\centering\small
+\caption{Scripts and outputs. Run from the folder \texttt{code/}; \texttt{reproduce\_all.py} in the repository root runs everything and rebuilds the figures.}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lll}\toprule
+Script & Result & Output\\\midrule
+\texttt{symbolic\_checks.py} & expansions, zero flux, Helmholtz forms, gains & \texttt{symbolic\_checks.txt}\\
+\texttt{run\_validate.py} & table S1 & \texttt{validate.txt}\\
+\texttt{run\_scan.py} & figure 3a, table S3 (64 configurations) & \texttt{scan\_temp.jsonl}, \texttt{scan\_other.jsonl}\\
+\texttt{small\_eps\_theory.py} & slopes of equation (8) & \texttt{small\_eps\_slopes.txt}\\
+\texttt{exact\_bank\_cmi.py} & figure 3b & \texttt{exact\_bank.txt}\\
+\texttt{extra\_tests.py} & table S2 (top), figure 4a & \texttt{extra\_tests.txt}\\
+\texttt{regime\_and\_proxy.py} & heavy regime, precision proxies & \texttt{regime\_and\_proxy.txt}\\
+\texttt{projection\_check.py} & theorem 4 simulation & \texttt{projection\_check.txt}\\
+\texttt{observer\_qlog\_check.py} & table S4 (modes) & \texttt{observer\_qlog\_check.txt}\\
+\texttt{eeg\_mixing\_check.py} & section S6 & \texttt{eeg\_mixing\_check.txt}\\
+\texttt{make\_scan\_table.py} & summary of the scan & \texttt{scan\_table.txt}\\
+\texttt{blanket\_CMI\_check.py} & first closed-form check & \texttt{blanket\_CMI\_check.txt}\\
+\texttt{wedemann\_plastino\_stationary\_check.py} & section S4 corrections & \texttt{wedemann\_plastino\_check.txt}\\
+\texttt{figures/make\_figures.py} & figures 1--4, table S2 (bottom) & \texttt{figures/}\\
+\bottomrule\end{tabular}}
+\end{table}
+
+\begin{thebibliography}{9}\small
+\bibitem{kn} Kotz S, Nadarajah S. 2004 \textit{Multivariate t distributions and their applications}. Cambridge, UK: Cambridge University Press. (doi:10.1017/CBO9780511550683)
+\end{thebibliography}
+\end{document}

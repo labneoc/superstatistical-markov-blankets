@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Shared precision fluctuations break Markov blankets: code and results"
+authors:
+  - family-names: Gomes
+    given-names: Bruno Duarte
+    email: brunodgomes@ufpa.br
+    affiliation: "Laboratório de Neurofisiologia Eduardo Oswaldo Cruz, Instituto de Ciências Biológicas, Universidade Federal do Pará, Belém, Brazil"
+license: MIT
+repository-code: "https://github.com/labneoc/superstatistical-markov-blankets"
+url: "https://github.com/labneoc/superstatistical-markov-blankets"
+date-released: 2026-12-16
+preferred-citation:
+  type: article
+  title: "Shared precision fluctuations break Markov blankets: superstatistics links nonadditive entropy to the free energy principle"
+  authors:
+    - family-names: Gomes
+      given-names: Bruno Duarte
+  year: 2026
+  journal: "Journal of the Royal Society Interface (submitted)"

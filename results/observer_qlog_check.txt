@@ -1,0 +1,11 @@
+k=1.5, nu=3.0, q=1.5000.  Posterior mode s* for increasing observation o (prior at 0):
+   o    Shannon    joint ln_q  split ln_q
+  0.5     0.2838     0.2838     0.2882
+    1     0.5558     0.5558     0.5621
+    2     1.0000     1.0000     1.0314
+    3     1.1523     1.1523     1.3863
+    5     0.8162     0.8162     1.8529
+    8     0.5067     0.5067     2.2507
+   15     0.2678     0.2678     2.7125
+
+gradient identity check: d(-ln_q p) = -3.342417e+00,  p^(1-q) d(-ln p) = -3.342417e+00

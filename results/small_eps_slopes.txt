@@ -1,0 +1,4 @@
+A1 k=1.5: S=0.02083  predicted CMI_path ~ 0.01116 * eps
+A1 k=3.0: S=0.02083  predicted CMI_path ~ 0.00279 * eps
+A2 k=1.5: S=0.00034  predicted CMI_path ~ 0.00051 * eps
+A2 k=3.0: S=0.00034  predicted CMI_path ~ 0.00013 * eps

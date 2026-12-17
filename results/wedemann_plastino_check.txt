@@ -1,0 +1,6 @@
+q= 0.7 {'paper e_q(-phi/D)': np.float64(0.30000000000000004), 'fixed e_q(-phi/((2-q)D))': np.float64(1.1102230246251565e-16), '2D fixed + solenoidal Q': np.float64(8.881784197001252e-16)}
+q= 1.3 {'paper e_q(-phi/D)': np.float64(0.3), 'fixed e_q(-phi/((2-q)D))': np.int64(0), '2D fixed + solenoidal Q': np.float64(4.440892098500626e-16)}
+q-product identity err: 3.3306690738754696e-16
+additive potential factorizes? err: 0.024666548264622667
+eq. (25) bracket with + dphi0/dx (corrected): NLFPE - d/dx[rho dmu/dx] = 0
+eq. (25) bracket with - dphi0/dx (as printed): NLFPE - d/dx[rho dmu/dx] = -2*rho(x)*Derivative(phi0(x), (x, 2)) - 2*Derivative(phi0(x), x)*Derivative(rho(x), x)
